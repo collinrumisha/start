@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collin Rumisha — Life OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300;1,500&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050709;--s1:#090D14;--s2:#0D1420;--s3:#111B2A;
+  --b1:#162030;--b2:#1E2E42;--b3:#263850;
+  --cyan:#00D4C8;--cyan2:#60EDE8;--cyan3:#B0F8F5;
+  --gold:#C8952A;--gold2:#EAB84A;--gold3:#FDD87A;
+  --purple:#7C4FD4;--purple2:#B088FF;--purple3:#DDD0FF;
+  --green:#0DAF6E;--green2:#2DD98A;
+  --red:#D43050;--red2:#FF6080;
+  --orange:#D46820;--orange2:#FF9848;
+  --pink:#D4508A;--pink2:#FF88BB;--pink3:#FFDDF0;
+  --rose:#E8506A;--rose2:#FF8899;
+  --text:#D8EEF8;--text2:#90B8D8;--muted:#2A4060;--muted2:#4A6A8A;--muted3:#6A8AAA;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── LOCK SCREEN ── */
+#lock {
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;
+}
+#lock::before {
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 20%, rgba(0,212,200,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(124,79,212,0.06) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* Lock grid */
+#lock::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,212,200,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,200,0.025) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+.lock-inner {
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:400px;padding:0 24px;
+}
+
+.lock-glyph {
+  width:80px;height:80px;border-radius:20px;
+  background:linear-gradient(135deg,var(--s3),var(--b1));
+  border:1px solid var(--b3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;margin-bottom:28px;
+  box-shadow:0 0 40px rgba(0,212,200,0.1),0 20px 60px rgba(0,0,0,0.5);
+  animation:floatGlyph 4s ease-in-out infinite;
+}
+@keyframes floatGlyph{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.lock-name {
+  font-family:'Bebas Neue';font-size:42px;letter-spacing:4px;
+  color:var(--text);line-height:1;margin-bottom:4px;text-align:center;
+}
+.lock-name em {color:var(--cyan);font-style:normal;}
+.lock-sub {
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:4px;color:var(--muted3);text-transform:uppercase;
+  margin-bottom:40px;text-align:center;
+}
+
+.lock-field-wrap {
+  width:100%;position:relative;margin-bottom:14px;
+}
+.lock-field {
+  width:100%;padding:16px 50px 16px 20px;
+  background:rgba(0,212,200,0.04);
+  border:1px solid var(--b3);border-radius:12px;
+  font-family:'JetBrains Mono',monospace;font-size:15px;
+  color:var(--text);outline:none;transition:all 0.3s;
+  letter-spacing:2px;
+}
+.lock-field:focus{border-color:var(--cyan);background:rgba(0,212,200,0.07);box-shadow:0 0 20px rgba(0,212,200,0.08);}
+.lock-field::placeholder{color:var(--muted2);letter-spacing:1px;}
+.lock-eye {
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  cursor:pointer;color:var(--muted2);font-size:16px;
+  transition:color 0.2s;user-select:none;
+}
+.lock-eye:hover{color:var(--cyan);}
+
+.lock-btn {
+  width:100%;padding:16px;border-radius:12px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--cyan),var(--cyan2));
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  letter-spacing:3px;text-transform:uppercase;font-weight:700;
+  color:#020A08;transition:all 0.3s;
+  box-shadow:0 4px 24px rgba(0,212,200,0.25);
+}
+.lock-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,212,200,0.35);}
+.lock-btn:active{transform:translateY(0);}
+
+.lock-error {
+  margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--red2);letter-spacing:1px;text-align:center;
+  opacity:0;transition:opacity 0.3s;
+}
+.lock-error.show{opacity:1;}
+
+.lock-verse {
+  margin-top:36px;text-align:center;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:14px;color:var(--muted3);line-height:1.7;max-width:320px;
+}
+
+/* Unlock animation */
+#lock.unlocking {
+  animation:unlockFade 0.6s ease forwards;
+}
+@keyframes unlockFade{
+  0%{opacity:1;transform:scale(1);}
+  100%{opacity:0;transform:scale(1.04);pointer-events:none;}
+}
+
+/* ── MAIN APP ── */
+#app {display:none;}
+#app.visible {display:block;}
+
+/* Background */
+.bg-layer {
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 50% 40% at 5% 5%, rgba(0,212,200,0.05) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 40% at 95% 95%, rgba(124,79,212,0.04) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 30% at 50% 50%, rgba(0,0,0,0) 0%,transparent 70%);
+}
+.grid-layer {
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,212,200,0.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,200,0.018) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+
+.wrap{max-width:920px;margin:0 auto;padding:36px 20px 100px;position:relative;z-index:1;}
+
+/* ── NAV TABS ── */
+.nav {
+  display:flex;gap:4px;margin-bottom:32px;
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:6px;
+}
+.nav-tab {
+  flex:1;padding:11px 8px;border-radius:10px;
+  cursor:pointer;transition:all 0.25s;text-align:center;
+  border:1px solid transparent;user-select:none;
+}
+.nav-tab:hover{background:rgba(255,255,255,0.03);}
+.nav-tab.active{background:var(--s3);border-color:var(--b3);}
+.nav-tab.couple-tab.active{background:rgba(212,80,138,0.08);border-color:rgba(212,80,138,0.3);}
+.nav-icon{font-size:18px;margin-bottom:3px;}
+.nav-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted3);}
+.nav-tab.active .nav-label{color:var(--cyan);}
+.nav-tab.couple-tab.active .nav-label{color:var(--pink2);}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--b1);}
+.brand-name{font-family:'Bebas Neue';font-size:32px;letter-spacing:3px;line-height:1;}
+.brand-name em{color:var(--cyan);font-style:normal;}
+.brand-sub{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted3);text-transform:uppercase;margin-top:3px;}
+.topbar-right{text-align:right;}
+.date-big{font-family:'Bebas Neue';font-size:24px;letter-spacing:2px;color:var(--text);}
+.date-sm{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted3);text-transform:uppercase;margin-top:2px;}
+.logout-btn{margin-top:6px;background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase;transition:color 0.2s;}
+.logout-btn:hover{color:var(--red2);}
+
+/* ── SCORE HERO ── */
+.score-hero{
+  display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;
+  background:var(--s2);border:1px solid var(--b2);border-radius:16px;
+  padding:24px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.score-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--cyan),var(--purple),transparent);}
+.ring-wrap{position:relative;width:110px;height:110px;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--b2);stroke-width:7;}
+.ring-fill{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1),stroke 0.5s;}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-family:'Bebas Neue';font-size:28px;line-height:1;}
+.ring-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted3);margin-top:1px;}
+.score-right{}
+.score-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--text);margin-bottom:5px;}
+.score-msg{font-size:13px;color:var(--muted3);line-height:1.5;margin-bottom:14px;}
+.cat-bars{display:flex;flex-direction:column;gap:5px;}
+.cbar{display:flex;align-items:center;gap:8px;}
+.cbar-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);width:72px;flex-shrink:0;}
+.cbar-track{flex:1;height:3px;background:var(--b1);border-radius:2px;overflow:hidden;}
+.cbar-fill{height:100%;border-radius:2px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);width:0%;}
+.cbar-num{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);width:28px;text-align:right;flex-shrink:0;}
+.done-banner{display:none;margin-top:10px;padding:8px 14px;background:rgba(0,212,200,0.08);border:1px solid rgba(0,212,200,0.2);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--cyan2);text-align:center;}
+
+/* ── DAY TYPE ── */
+.day-chips{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;}
+.chip{padding:7px 14px;border-radius:100px;border:1px solid var(--b2);background:var(--s2);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);cursor:pointer;transition:all 0.2s;user-select:none;}
+.chip:hover{color:var(--text);}
+.chip.on{background:rgba(0,212,200,0.08);border-color:var(--cyan);color:var(--cyan2);}
+.chip.fast-chip.on{background:rgba(124,79,212,0.1);border-color:var(--purple);color:var(--purple2);}
+
+/* ── SECTION ── */
+.sec{margin-bottom:12px;background:var(--s2);border:1px solid var(--b1);border-radius:14px;overflow:hidden;}
+.sec.open .sec-body{display:block;}
+.sec-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;border-bottom:1px solid transparent;transition:background 0.2s;user-select:none;}
+.sec.open .sec-hdr{border-bottom-color:var(--b1);}
+.sec-hdr:hover{background:rgba(255,255,255,0.015);}
+.sec-stripe{width:3px;height:18px;border-radius:2px;flex-shrink:0;}
+.sec-ico{font-size:17px;flex-shrink:0;}
+.sec-ttl{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--text);flex:1;}
+.sec-prog{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted3);}
+.sec-chev{color:var(--muted);font-size:11px;transition:transform 0.3s;margin-left:4px;}
+.sec.open .sec-chev{transform:rotate(180deg);}
+.sec-topbar{height:2px;}
+.sec-body{display:none;padding:14px 18px 18px;}
+
+/* ── HABIT ── */
+.grp-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--b1);}
+.grp-lbl:first-child{margin-top:0;}
+.habit{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background 0.15s;margin-bottom:2px;}
+.habit:hover{background:rgba(255,255,255,0.025);}
+.hbox{width:18px;height:18px;border-radius:4px;flex-shrink:0;border:1.5px solid var(--b3);background:transparent;display:flex;align-items:center;justify-content:center;transition:all 0.2s;margin-top:2px;font-size:10px;color:transparent;}
+.habit.done .hbox{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 10px rgba(13,175,110,0.3);}
+.htxt{flex:1;}
+.hname{font-size:13.5px;font-weight:500;color:var(--text2);line-height:1.3;transition:all 0.2s;}
+.habit.done .hname{color:var(--muted2);text-decoration:line-through;text-decoration-color:var(--muted);}
+.hnote{font-size:11.5px;color:var(--muted2);margin-top:1px;line-height:1.4;}
+.htag{font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;border-radius:4px;padding:2px 6px;flex-shrink:0;margin-top:3px;font-weight:700;text-transform:uppercase;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.habit.pop .hbox{animation:pop 0.25s ease;}
+
+/* ── INPUTS ── */
+.irow{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.ilbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);}
+.ifield{background:rgba(255,255,255,0.025);border:1px solid var(--b2);border-radius:8px;padding:9px 12px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--text);outline:none;transition:all 0.2s;resize:none;width:100%;}
+.ifield:focus{border-color:var(--cyan);background:rgba(0,212,200,0.04);}
+.ifield::placeholder{color:var(--muted);}
+.igrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.igrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.sel{background:rgba(255,255,255,0.025);border:1px solid var(--b2);border-radius:8px;padding:9px 12px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--text);outline:none;width:100%;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234A6A8A' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:rgba(255,255,255,0.025);}
+.sel option{background:#0D1420;}
+
+/* STARS */
+.star-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.star-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);width:110px;flex-shrink:0;}
+.stars{display:flex;gap:3px;}
+.star{font-size:17px;cursor:pointer;color:var(--b2);transition:all 0.15s;user-select:none;}
+.star.on{color:var(--gold2);text-shadow:0 0 8px rgba(200,149,42,0.4);}
+.star:hover{transform:scale(1.2);}
+
+/* fast notice */
+.fast-note{background:rgba(124,79,212,0.07);border:1px solid rgba(124,79,212,0.2);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:rgba(176,136,255,0.85);line-height:1.6;}
+
+/* ── SAVE ROW ── */
+.save-row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;}
+.sbtn{flex:1;padding:13px 20px;border-radius:10px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;transition:all 0.2s;border:none;}
+.sbtn.prim{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#020A08;box-shadow:0 4px 20px rgba(0,212,200,0.2);}
+.sbtn.prim:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,200,0.3);}
+.sbtn.sec{background:transparent;border:1px solid var(--b2);color:var(--muted3);}
+.sbtn.sec:hover{border-color:var(--muted2);color:var(--text);}
+
+/* ── VERSE ── */
+.verse-bar{margin-top:32px;background:linear-gradient(135deg,rgba(0,212,200,0.05),rgba(124,79,212,0.04));border:1px solid rgba(0,212,200,0.1);border-radius:12px;padding:20px 26px;text-align:center;}
+.verse-t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(96,237,232,0.75);line-height:1.7;margin-bottom:6px;}
+.verse-r{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted2);text-transform:uppercase;}
+
+/* ════════════════════════════════ COUPLE PAGE ════════════════════════════════ */
+#page-couple{display:none;}
+#page-couple.active{display:block;}
+
+/* Couple hero */
+.couple-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--s2) 0%,rgba(212,80,138,0.06) 50%,var(--s2) 100%);
+  border:1px solid rgba(212,80,138,0.2);
+  border-radius:20px;padding:40px 32px;margin-bottom:24px;text-align:center;
+}
+.couple-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 0%,rgba(212,80,138,0.08) 0%,transparent 65%);
+  pointer-events:none;
+}
+.couple-hero::after{
+  content:'∞';position:absolute;right:24px;top:50%;transform:translateY(-50%);
+  font-size:80px;color:rgba(212,80,138,0.06);font-family:'Cormorant Garamond',serif;
+  pointer-events:none;line-height:1;
+}
+.couple-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--pink2);margin-bottom:12px;}
+.couple-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--text);line-height:1.1;margin-bottom:8px;}
+.couple-title em{color:var(--pink2);font-style:italic;}
+.couple-sub{font-size:14px;color:var(--muted3);line-height:1.6;max-width:440px;margin:0 auto;}
+
+/* Couple sections use pink accent */
+.csec{margin-bottom:12px;background:var(--s2);border:1px solid rgba(212,80,138,0.12);border-radius:14px;overflow:hidden;}
+.csec.open .csec-body{display:block;}
+.csec-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;border-bottom:1px solid transparent;transition:background 0.2s;user-select:none;}
+.csec.open .csec-hdr{border-bottom-color:rgba(212,80,138,0.12);}
+.csec-hdr:hover{background:rgba(212,80,138,0.03);}
+.csec-ico{font-size:17px;flex-shrink:0;}
+.csec-ttl{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--text);flex:1;}
+.csec-prog{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(212,80,138,0.6);}
+.csec-chev{color:var(--muted);font-size:11px;transition:transform 0.3s;margin-left:4px;}
+.csec.open .csec-chev{transform:rotate(180deg);}
+.csec-body{display:none;padding:14px 18px 18px;}
+.csec-top{height:2px;background:linear-gradient(to right,var(--pink),transparent);}
+
+/* couple habits */
+.chabit{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background 0.15s;margin-bottom:2px;}
+.chabit:hover{background:rgba(212,80,138,0.04);}
+.cbox{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(212,80,138,0.3);background:transparent;display:flex;align-items:center;justify-content:center;transition:all 0.2s;margin-top:2px;font-size:10px;color:transparent;}
+.chabit.done .cbox{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 0 10px rgba(212,80,138,0.35);}
+.chabit.done .hname{color:var(--muted2);text-decoration:line-through;text-decoration-color:rgba(212,80,138,0.4);}
+
+/* vision board */
+.vision-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.vision-card{background:rgba(212,80,138,0.04);border:1px solid rgba(212,80,138,0.15);border-radius:10px;padding:12px 14px;}
+.vision-card-ttl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--pink2);margin-bottom:6px;}
+
+/* weekly check */
+.week-check{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;}
+.wday{aspect-ratio:1;border-radius:6px;background:var(--b1);border:1px solid var(--b2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;user-select:none;}
+.wday:hover{border-color:var(--muted2);}
+.wday.done{background:rgba(212,80,138,0.12);border-color:var(--pink);}
+.wday-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted2);margin-bottom:2px;}
+.wday.done .wday-lbl{color:var(--pink2);}
+.wday-dot{width:6px;height:6px;border-radius:50%;background:var(--b2);transition:background 0.2s;}
+.wday.done .wday-dot{background:var(--pink2);}
+
+/* love lang */
+.love-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.lpill{padding:6px 12px;border-radius:100px;border:1px solid var(--b2);background:var(--s3);font-size:12px;color:var(--muted3);cursor:pointer;transition:all 0.2s;user-select:none;}
+.lpill:hover{color:var(--text);}
+.lpill.on{background:rgba(212,80,138,0.1);border-color:var(--pink);color:var(--pink2);}
+
+/* quote rotate */
+.love-quote{margin-top:20px;padding:18px 22px;background:linear-gradient(135deg,rgba(212,80,138,0.06),rgba(124,79,212,0.04));border:1px solid rgba(212,80,138,0.15);border-radius:12px;text-align:center;}
+.love-quote-t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(255,136,187,0.85);line-height:1.7;margin-bottom:6px;}
+.love-quote-r{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--muted2);text-transform:uppercase;}
+
+/* couple save row */
+.couple-save{display:flex;gap:8px;margin-top:20px;}
+.cpbtn{flex:1;padding:13px 20px;border-radius:10px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;transition:all 0.2s;border:none;background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;box-shadow:0 4px 20px rgba(212,80,138,0.2);}
+.cpbtn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(212,80,138,0.3);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.sec,.csec{animation:fadeUp 0.4s ease both;}
+.sec:nth-child(1){animation-delay:0.05s}.sec:nth-child(2){animation-delay:0.10s}.sec:nth-child(3){animation-delay:0.15s}.sec:nth-child(4){animation-delay:0.20s}.sec:nth-child(5){animation-delay:0.25s}.sec:nth-child(6){animation-delay:0.30s}
+
+@media(max-width:560px){
+  .score-hero{grid-template-columns:1fr;text-align:center;}.ring-wrap{margin:0 auto;}
+  .igrid2,.igrid3,.vision-grid{grid-template-columns:1fr;}
+  .week-check{grid-template-columns:repeat(7,1fr);}
+  .nav-label{display:none;}
+  .lock-name{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOCK SCREEN ══════════════ -->
+<div id="lock">
+  <div class="lock-inner">
+    <div class="lock-glyph">✦</div>
+    <div class="lock-name">COLLIN <em>RUMISHA</em></div>
+    <div class="lock-sub">Life OS · Personal Dashboard</div>
+    <div class="lock-field-wrap">
+      <input class="lock-field" id="pwField" type="password" placeholder="Enter your password..." autocomplete="off" onkeydown="if(event.key==='Enter')unlock()">
+      <div class="lock-eye" onclick="togglePw()" id="eyeBtn">👁</div>
+    </div>
+    <button class="lock-btn" onclick="unlock()">UNLOCK</button>
+    <div class="lock-error" id="lockErr">Incorrect password. Try again.</div>
+    <div class="lock-verse">"Tetelestai — It is finished."<br>What Christ completed, you continue to build upon. ✦</div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+<div class="bg-layer"></div>
+<div class="grid-layer"></div>
+<div class="wrap">
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" onclick="showPage('personal',this)">
+    <div class="nav-icon">⚡</div><div class="nav-label">Personal</div>
+  </div>
+  <div class="nav-tab" onclick="showPage('build',this)">
+    <div class="nav-icon">💻</div><div class="nav-label">Build</div>
+  </div>
+  <div class="nav-tab" onclick="showPage('trade',this)">
+    <div class="nav-icon">📈</div><div class="nav-label">Trading</div>
+  </div>
+  <div class="nav-tab" onclick="showPage('growth',this)">
+    <div class="nav-icon">🎵</div><div class="nav-label">Growth</div>
+  </div>
+  <div class="nav-tab couple-tab" onclick="showPage('couple',this)">
+    <div class="nav-icon">💫</div><div class="nav-label">Us</div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="brand-name">COLLIN <em>RUMISHA</em></div>
+    <div class="brand-sub">Life OS · CTO · Builder · Man of God</div>
+  </div>
+  <div class="topbar-right">
+    <div class="date-big" id="dateDisplay">—</div>
+    <div class="date-sm" id="dateSm">—</div>
+    <button class="logout-btn" onclick="logout()">↩ Lock</button>
+  </div>
+</div>
+
+<!-- ══════ PAGE: PERSONAL ══════ -->
+<div id="page-personal" class="page active">
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="ring-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle class="ring-bg" cx="55" cy="55" r="45"/>
+        <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="45" stroke="url(#rg)"/>
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00D4C8"/><stop offset="100%" stop-color="#7C4FD4"/></linearGradient></defs>
+      </svg>
+      <div class="ring-center"><div class="ring-pct" id="ringPct">0%</div><div class="ring-lbl">TODAY</div></div>
+    </div>
+    <div class="score-right">
+      <div class="score-title" id="scoreTitle">Rise &amp; Build</div>
+      <div class="score-msg" id="scoreMsg">Every habit checked is a line of code in the architecture of your character.</div>
+      <div class="cat-bars">
+        <div class="cbar"><div class="cbar-lbl">FAITH</div><div class="cbar-track"><div class="cbar-fill" id="bf" style="background:var(--purple)"></div></div><div class="cbar-num" id="cf">0</div></div>
+        <div class="cbar"><div class="cbar-lbl">BUILD</div><div class="cbar-track"><div class="cbar-fill" id="bb" style="background:var(--cyan)"></div></div><div class="cbar-num" id="cb">0</div></div>
+        <div class="cbar"><div class="cbar-lbl">BODY</div><div class="cbar-track"><div class="cbar-fill" id="bg" style="background:var(--orange)"></div></div><div class="cbar-num" id="cg">0</div></div>
+        <div class="cbar"><div class="cbar-lbl">MIND</div><div class="cbar-track"><div class="cbar-fill" id="bm" style="background:var(--green)"></div></div><div class="cbar-num" id="cm">0</div></div>
+        <div class="cbar"><div class="cbar-lbl">DISC.</div><div class="cbar-track"><div class="cbar-fill" id="bd" style="background:var(--red2)"></div></div><div class="cbar-num" id="cd">0</div></div>
+      </div>
+      <div class="done-banner" id="doneBanner">✦ TETELESTAI — PERFECT DAY. GOD SAW EVERY SECOND. ✦</div>
+    </div>
+  </div>
+
+  <!-- DAY TYPE -->
+  <div class="day-chips">
+    <div class="chip on" id="ch-gym" onclick="setChip('gym',this)">🏋️ Gym Day</div>
+    <div class="chip fast-chip" id="ch-fast" onclick="setChip('fast',this)">🙏 Fast Day (Thu)</div>
+    <div class="chip" id="ch-church" onclick="setChip('church',this)">⛪ Church (Sun)</div>
+    <div class="chip" id="ch-review" onclick="setChip('review',this)">📊 Review (Sat)</div>
+  </div>
+
+  <!-- SECTION: FAITH -->
+  <div class="sec open">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--purple),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--purple)"></div>
+      <div class="sec-ico">🙏</div>
+      <div class="sec-ttl">Faith & Devotion</div>
+      <div class="sec-prog" id="sp-f">0 / 6</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">Morning — Non-Negotiable</div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">4:00 AM — Wake up & declare the day to God</div><div class="hnote">First action is thanks — not your phone. Tetelestai is already spoken over this day.</div></div><div class="htag" style="background:rgba(124,79,212,0.12);color:var(--purple2)">4AM</div></div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Morning Prayer (30 min)</div><div class="hnote">Pray over the build, AI engine, Victor, your community. Ask God for technical clarity.</div></div></div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Bible reading / Devotion (30 min)</div><div class="hnote">Scripture before code. Proverbs 16 for a builder's mind. One chapter minimum.</div></div></div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Sermon or Christian podcast listened to</div><div class="hnote">During breakfast. Queue already built — no searching at 6 AM.</div></div></div>
+      <div class="grp-lbl">Evening</div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Evening devotion & prayer (30 min)</div><div class="hnote">What did God show me through the code today? Surrender tomorrow's blockers to Him.</div></div></div>
+      <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Build Journal — one line written</div><div class="hnote">"What did God show me through Ischus Capital today?" By Month 12 this is priceless.</div></div></div>
+
+      <!-- Thursday fast -->
+      <div id="fast-extra" style="display:none">
+        <div class="fast-note">🔥 <b>Thursday Fast</b> — No food, no water until evening. Pray longer. Trade with 50% size only. Close all trades by noon. The fast ends with the gym.</div>
+        <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Extended morning prayer (60 min)</div><div class="hnote">Full intercession — Ischus Capital, Victor, future subscribers, your own growth</div></div><div class="htag" style="background:rgba(124,79,212,0.15);color:var(--purple2)">FAST</div></div>
+        <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Deep Bible study (60 min)</div><div class="hnote">Full book or chapter study. Your spirit is most receptive on fast days.</div></div><div class="htag" style="background:rgba(124,79,212,0.15);color:var(--purple2)">FAST</div></div>
+        <div class="habit" data-c="f" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Fast broken gently (water first, then fruit, then meal)</div><div class="hnote">Wait 30–40 min before gym. Don't rush your body back.</div></div><div class="htag" style="background:rgba(124,79,212,0.15);color:var(--purple2)">FAST</div></div>
+        <div class="irow" style="margin-top:8px"><div class="ilbl">Fasting reflection — what God showed me</div><textarea class="ifield" rows="3" placeholder="Write what shifted in your spirit during the fast..."></textarea></div>
+      </div>
+
+      <div class="irow" style="margin-top:10px"><div class="ilbl">Verse read today</div><input class="ifield" type="text" placeholder="e.g. Colossians 3:23 — work as working for the Lord"></div>
+      <div class="irow"><div class="ilbl">One thing God showed me</div><textarea class="ifield" rows="2" placeholder="Through the Word, a moment, a trade, a conversation..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- SECTION: BODY -->
+  <div class="sec">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--orange),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--orange)"></div>
+      <div class="sec-ico">🏋️</div>
+      <div class="sec-ttl">Body & Physical Discipline</div>
+      <div class="sec-prog" id="sp-g">0 / 6</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">Daily Non-Negotiables</div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Water before phone on waking</div><div class="hnote">Full glass. Hydration before information. Every single morning.</div></div></div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">COLD SHOWER taken</div><div class="hnote">Non-negotiable. Boring. Uncomfortable. Exactly why you do it. Mental fortitude compound interest.</div></div><div class="htag" style="background:rgba(0,212,200,0.1);color:var(--cyan2)">COLD</div></div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Gym session completed</div><div class="hnote">Mon/Tue/Wed/Fri/Sat. Thursday: 2hr session post-fast. A strong body builds a strong CTO mind.</div></div><div class="htag" style="background:rgba(212,104,32,0.12);color:var(--orange2)">GYM</div></div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Post-workout meal eaten (protein-first)</div><div class="hnote">Recovery is where growth actually happens. Don't skip this.</div></div></div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">No meal while scrolling (all 3 meals phone-free)</div><div class="hnote">Sit. Eat. Be present. Train your nervous system to exist without a feed.</div></div></div>
+      <div class="habit" data-c="g" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">In bed by 8:30 PM (for 4 AM wake-up)</div><div class="hnote">This single habit protects everything else. Guard it like your drawdown limit.</div></div></div>
+      <div class="grp-lbl">Sleep Tracking</div>
+      <div class="igrid3">
+        <div class="irow"><div class="ilbl">Lights out</div><input class="ifield" type="text" placeholder="e.g. 8:45 PM"></div>
+        <div class="irow"><div class="ilbl">Wake time</div><input class="ifield" type="text" placeholder="e.g. 4:00 AM"></div>
+        <div class="irow"><div class="ilbl">Total hours</div><input class="ifield" type="text" placeholder="e.g. 7.5h"></div>
+      </div>
+      <div class="star-row"><div class="star-lbl">Sleep Quality</div><div class="stars" id="ss-sleep"><span class="star" onclick="rateStar('sleep',1)">★</span><span class="star" onclick="rateStar('sleep',2)">★</span><span class="star" onclick="rateStar('sleep',3)">★</span><span class="star" onclick="rateStar('sleep',4)">★</span><span class="star" onclick="rateStar('sleep',5)">★</span></div></div>
+      <div class="grp-lbl">Gym Log</div>
+      <div class="igrid2">
+        <div class="irow"><div class="ilbl">Session Type</div><select class="sel"><option>Select...</option><option>Chest + Triceps</option><option>Back + Biceps</option><option>Legs + Glutes</option><option>Shoulders + Arms</option><option>Full Body</option><option>Cardio</option><option>Thursday 2hr Power Session</option><option>Saturday Active Recovery</option></select></div>
+        <div class="irow"><div class="ilbl">Duration (min)</div><input class="ifield" type="number" placeholder="e.g. 90"></div>
+      </div>
+      <div class="star-row"><div class="star-lbl">Intensity</div><div class="stars" id="ss-gym"><span class="star" onclick="rateStar('gym',1)">★</span><span class="star" onclick="rateStar('gym',2)">★</span><span class="star" onclick="rateStar('gym',3)">★</span><span class="star" onclick="rateStar('gym',4)">★</span><span class="star" onclick="rateStar('gym',5)">★</span></div></div>
+      <div class="irow"><div class="ilbl">Notes / PRs</div><textarea class="ifield" rows="2" placeholder="e.g. New squat PR: 120kg × 3. Cold shower after = 💪"></textarea></div>
+    </div>
+  </div>
+
+  <!-- SECTION: DISCIPLINE -->
+  <div class="sec">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--red),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--red)"></div>
+      <div class="sec-ico">📵</div>
+      <div class="sec-ttl">Screen & Social Discipline</div>
+      <div class="sec-prog" id="sp-d">0 / 6</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">The Laws (Break None)</div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">No phone before prayer & Bible reading</div><div class="hnote">God before the feed. The day you break this habit is the day everything slips.</div></div><div class="htag" style="background:rgba(212,48,80,0.1);color:var(--red2)">LAW</div></div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Social media OFF during all deep work & build blocks</div><div class="hnote">Code open = apps closed. Notifications are other people's urgencies, not yours.</div></div><div class="htag" style="background:rgba(212,48,80,0.1);color:var(--red2)">LAW</div></div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Check #1 — 15 min max (11:45 AM)</div><div class="hnote">Timer before opening anything. Hard lock. Done.</div></div></div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Check #2 — 15 min max (6:00 PM) — FINAL for day</div><div class="hnote">After this: apps locked until 4 AM tomorrow. Non-negotiable.</div></div></div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">No screens 30 min before sleep</div><div class="hnote">Book. Prayer. Journal. Then darkness. Protect your sleep architecture.</div></div></div>
+      <div class="habit" data-c="d" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">All browser tabs closed before sleep</div><div class="hnote">Open tab = open mental loop draining your subconscious overnight.</div></div></div>
+      <div class="star-row" style="margin-top:10px"><div class="star-lbl">Discipline Score</div><div class="stars" id="ss-disc"><span class="star" onclick="rateStar('disc',1)">★</span><span class="star" onclick="rateStar('disc',2)">★</span><span class="star" onclick="rateStar('disc',3)">★</span><span class="star" onclick="rateStar('disc',4)">★</span><span class="star" onclick="rateStar('disc',5)">★</span></div></div>
+      <div class="irow"><div class="ilbl">Slip-up? Trigger?</div><input class="ifield" type="text" placeholder="e.g. Opened YouTube at 3 PM — trigger: procrastination on a hard task."></div>
+    </div>
+  </div>
+
+  <!-- END OF DAY -->
+  <div class="sec">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--gold),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--gold)"></div>
+      <div class="sec-ico">🌙</div>
+      <div class="sec-ttl">End of Day Reflection</div>
+      <div class="sec-prog">—</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="star-row"><div class="star-lbl">Day Rating</div><div class="stars" id="ss-day"><span class="star" onclick="rateStar('day',1)">★</span><span class="star" onclick="rateStar('day',2)">★</span><span class="star" onclick="rateStar('day',3)">★</span><span class="star" onclick="rateStar('day',4)">★</span><span class="star" onclick="rateStar('day',5)">★</span></div></div>
+      <div class="irow"><div class="ilbl">What God showed me today</div><input class="ifield" type="text" placeholder="One sentence. The most honest thing."></div>
+      <div class="irow"><div class="ilbl">Biggest win (not just code)</div><input class="ifield" type="text" placeholder="e.g. Finished AI parser. Community reached 100 members. Called mum."></div>
+      <div class="irow"><div class="ilbl">What I'll do differently tomorrow</div><textarea class="ifield" rows="2" placeholder="Specific. Actionable. Not vague."></textarea></div>
+      <div class="irow"><div class="ilbl">Tomorrow's 3 MITs (write tonight)</div><textarea class="ifield" rows="3" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea></div>
+      <div class="irow"><div class="ilbl">3 things I'm grateful for</div><textarea class="ifield" rows="3" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea></div>
+      <div class="irow"><div class="ilbl">Tonight I trust God with...</div><input class="ifield" type="text" placeholder="e.g. The sprint deadline. My health. Ischus Capital."></div>
+      <div class="grp-lbl">Night Prep Checklist</div>
+      <div class="habit" data-c="none" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">4:00 AM alarm set</div></div></div>
+      <div class="habit" data-c="none" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Phone charger across the room</div></div></div>
+      <div class="habit" data-c="none" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Water bottle filled</div></div></div>
+      <div class="habit" data-c="none" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">All browser tabs closed</div></div></div>
+      <div class="habit" data-c="none" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Final prayer — day surrendered to God</div></div></div>
+    </div>
+  </div>
+
+  <div class="save-row">
+    <button class="sbtn prim" onclick="saveDay()">💾 Save Day</button>
+    <button class="sbtn sec" onclick="resetDay()">↺ Reset</button>
+    <button class="sbtn sec" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <div class="verse-bar">
+    <div class="verse-t" id="vt">—</div>
+    <div class="verse-r" id="vr">—</div>
+  </div>
+</div><!-- /page-personal -->
+
+<!-- ══════ PAGE: BUILD ══════ -->
+<div id="page-build" class="page" style="display:none">
+  <div class="sec open">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--cyan),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--cyan)"></div>
+      <div class="sec-ico">💻</div>
+      <div class="sec-ttl">Ischus Capital — Build Habits</div>
+      <div class="sec-prog" id="sp-b">0 / 7</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">Daily Must-Dos (Boring But Sacred)</div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">3 MITs written on paper before laptop opens</div><div class="hnote">Most Important Technical Tasks — on physical paper. This single habit separates builders from browsers.</div></div><div class="htag" style="background:rgba(0,212,200,0.1);color:var(--cyan2)">MUST</div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">At least 1 GitHub commit made today</div><div class="hnote">Green square every day. The streak is proof. No commit = no build day.</div></div><div class="htag" style="background:rgba(0,212,200,0.1);color:var(--cyan2)">CODE</div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Sprint board reviewed & updated (Linear/Notion)</div><div class="hnote">Every task moved to the right column. Status always reflects reality.</div></div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Victor sync done — update sent by 3 PM</div><div class="hnote">✅ Done / 🔧 Blocked / 🎯 Tomorrow. 20 min max. Every day.</div></div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">At least 1 course video edited</div><div class="hnote">Victor records, you edit. The library must be full on launch day. Non-negotiable pipeline.</div></div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">AI engine — daily progress logged</div><div class="hnote">Even 30 min on the GPT-4 pipeline. Accuracy tracked. DSE test cases updated.</div></div><div class="htag" style="background:rgba(124,79,212,0.12);color:var(--purple2)">AI</div></div>
+      <div class="habit" data-c="b" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Documentation written for what was built today</div><div class="hnote">Future Collin and future team members will thank you. If it's not documented, it doesn't exist.</div></div></div>
+
+      <div class="grp-lbl">Today's MITs</div>
+      <div class="irow"><div class="ilbl">MIT #1</div><input class="ifield" type="text" placeholder="Most critical technical task..."></div>
+      <div class="irow"><div class="ilbl">MIT #2</div><input class="ifield" type="text" placeholder="Second priority..."></div>
+      <div class="irow"><div class="ilbl">MIT #3</div><input class="ifield" type="text" placeholder="Third priority..."></div>
+
+      <div class="grp-lbl">Build KPIs</div>
+      <div class="igrid3">
+        <div class="irow"><div class="ilbl">GitHub Commits</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+        <div class="irow"><div class="ilbl">Videos Edited</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+        <div class="irow"><div class="ilbl">Sprint Tasks Closed</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+      </div>
+      <div class="irow"><div class="ilbl">AI Engine Progress Today</div><textarea class="ifield" rows="2" placeholder="e.g. CRDB PDF parser: ratio extraction accuracy 84%. Added NMB test case."></textarea></div>
+      <div class="irow"><div class="ilbl">Biggest technical blocker right now</div><textarea class="ifield" rows="2" placeholder="Be specific. Articulating the problem is 50% of solving it."></textarea></div>
+      <div class="irow"><div class="ilbl">Victor → Collin sync message</div><textarea class="ifield" rows="3" placeholder="✅ Done: ...&#10;🔧 Blocked on: ...&#10;🎯 Tomorrow: ..."></textarea></div>
+      <div class="star-row"><div class="star-lbl">Focus Quality</div><div class="stars" id="ss-focus"><span class="star" onclick="rateStar('focus',1)">★</span><span class="star" onclick="rateStar('focus',2)">★</span><span class="star" onclick="rateStar('focus',3)">★</span><span class="star" onclick="rateStar('focus',4)">★</span><span class="star" onclick="rateStar('focus',5)">★</span></div></div>
+    </div>
+  </div>
+  <div class="save-row">
+    <button class="sbtn prim" onclick="saveDay()">💾 Save</button>
+    <button class="sbtn sec" onclick="resetDay()">↺ Reset</button>
+  </div>
+</div><!-- /page-build -->
+
+<!-- ══════ PAGE: TRADING ══════ -->
+<div id="page-trade" class="page" style="display:none">
+  <div class="sec open">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--green),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--green)"></div>
+      <div class="sec-ico">📈</div>
+      <div class="sec-ttl">Forex & Crypto Trading</div>
+      <div class="sec-prog" id="sp-t">0 / 6</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">The Trading Laws</div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Written trade plan before any market opens</div><div class="hnote">Pairs, direction, entry zones, SL/TP, max daily risk. No plan = no trade. Not flexible.</div></div><div class="htag" style="background:rgba(13,175,110,0.12);color:var(--green2)">MUST</div></div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Max risk rules respected all day</div><div class="hnote">Max 2% per trade. Daily hard stop: 4% drawdown. Thursday: max 1% per trade (fast day).</div></div><div class="htag" style="background:rgba(212,48,80,0.1);color:var(--red2)">RISK</div></div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">No revenge trades taken</div><div class="hnote">Loss → 10 min away from screen → return only if plan says so. Revenge trading is ego, not strategy.</div></div><div class="htag" style="background:rgba(212,48,80,0.1);color:var(--red2)">RULE</div></div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Stuck strictly to the written plan</div><div class="hnote">Zero impulsive entries. If it wasn't in the pre-market plan, it doesn't get traded.</div></div></div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">All trades journalled with screenshots</div><div class="hnote">Entry, exit, P&L, emotional state, setup name. Before you close the charts.</div></div><div class="htag" style="background:rgba(13,175,110,0.12);color:var(--green2)">MUST</div></div>
+      <div class="habit" data-c="t" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Social media completely off during trading windows</div><div class="hnote">London: 10 AM–1 PM. NY overlap: 3–7 PM EAT. No exceptions. A distracted trade costs real money.</div></div></div>
+
+      <div class="grp-lbl">Trade Journal</div>
+      <div class="igrid2">
+        <div class="irow"><div class="ilbl">Markets traded today</div><select class="sel"><option>Forex + Crypto</option><option>Forex Only</option><option>Crypto Only</option><option>No Trades Today</option></select></div>
+        <div class="irow"><div class="ilbl">Total P&L (USD)</div><input class="ifield" type="text" placeholder="e.g. +$85 or -$40"></div>
+      </div>
+      <div class="igrid3">
+        <div class="irow"><div class="ilbl">Trades taken</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+        <div class="irow"><div class="ilbl">Wins</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+        <div class="irow"><div class="ilbl">Losses</div><input class="ifield" type="number" placeholder="0" min="0"></div>
+      </div>
+      <div class="star-row"><div class="star-lbl">Emotional Control</div><div class="stars" id="ss-emo"><span class="star" onclick="rateStar('emo',1)">★</span><span class="star" onclick="rateStar('emo',2)">★</span><span class="star" onclick="rateStar('emo',3)">★</span><span class="star" onclick="rateStar('emo',4)">★</span><span class="star" onclick="rateStar('emo',5)">★</span></div></div>
+      <div class="star-row"><div class="star-lbl">Plan Adherence</div><div class="stars" id="ss-plan"><span class="star" onclick="rateStar('plan',1)">★</span><span class="star" onclick="rateStar('plan',2)">★</span><span class="star" onclick="rateStar('plan',3)">★</span><span class="star" onclick="rateStar('plan',4)">★</span><span class="star" onclick="rateStar('plan',5)">★</span></div></div>
+      <div class="irow"><div class="ilbl">Best setup today</div><input class="ifield" type="text" placeholder="e.g. GBPUSD London breakout — 2.1R achieved"></div>
+      <div class="irow"><div class="ilbl">Key lesson from today's session</div><textarea class="ifield" rows="2" placeholder="What would you do differently?"></textarea></div>
+    </div>
+  </div>
+  <div class="save-row">
+    <button class="sbtn prim" onclick="saveDay()">💾 Save</button>
+    <button class="sbtn sec" onclick="resetDay()">↺ Reset</button>
+  </div>
+</div><!-- /page-trade -->
+
+<!-- ══════ PAGE: GROWTH ══════ -->
+<div id="page-growth" class="page" style="display:none">
+  <div class="sec open">
+    <div class="sec-topbar" style="background:linear-gradient(to right,var(--green),var(--cyan),transparent)"></div>
+    <div class="sec-hdr" onclick="toggleSec(this.parentElement)">
+      <div class="sec-stripe" style="background:var(--green)"></div>
+      <div class="sec-ico">🧠</div>
+      <div class="sec-ttl">Mind & Intellectual Growth</div>
+      <div class="sec-prog" id="sp-m">0 / 5</div>
+      <div class="sec-chev">▼</div>
+    </div>
+    <div class="sec-body">
+      <div class="grp-lbl">Daily Reading & Learning</div>
+      <div class="habit" data-c="m" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Tech / non-fiction reading (30 min min)</div><div class="hnote">Clean Code, Pragmatic Programmer, SICP, or any deep tech/business book. Not Twitter threads.</div></div><div class="htag" style="background:rgba(13,175,110,0.12);color:var(--green2)">READ</div></div>
+      <div class="habit" data-c="m" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Swahili practice (15 min)</div><div class="hnote">Duolingo, YouTube, or conversations. Kiswahili is your culture and your market's language.</div></div><div class="htag" style="background:rgba(0,212,200,0.1);color:var(--cyan2)">LANG</div></div>
+      <div class="habit" data-c="m" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">New language practice (15 min)</div><div class="hnote">French, Arabic, Mandarin — whichever you're building. One language a year compounds enormously.</div></div><div class="htag" style="background:rgba(0,212,200,0.1);color:var(--cyan2)">LANG</div></div>
+      <div class="habit" data-c="m" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Piano practice (15–30 min)</div><div class="hnote">Boring scales are non-negotiable. Musicianship and coding share the same mental architecture: pattern recognition + precision.</div></div><div class="htag" style="background:rgba(212,168,67,0.12);color:var(--gold2)">🎹</div></div>
+      <div class="habit" data-c="m" onclick="tap(this)"><div class="hbox">✓</div><div class="htxt"><div class="hname">Drums practice (15–30 min)</div><div class="hnote">Rhythm. Discipline. The drum kit teaches you what the keyboard can't: timing under physical pressure.</div></div><div class="htag" style="background:rgba(212,168,67,0.12);color:var(--gold2)">🥁</div></div>
+
+      <div class="grp-lbl">Log Your Practice</div>
+      <div class="irow"><div class="ilbl">Book being read / chapter reached</div><input class="ifield" type="text" placeholder="e.g. Clean Code — Ch. 4 (Comments). Insight: comments are a failure of expression."></div>
+      <div class="irow"><div class="ilbl">Language learned today (word / phrase / sentence)</div><input class="ifield" type="text" placeholder="e.g. Swahili — 'Ninafurahi kukujua' (I'm happy to know you)"></div>
+      <div class="irow"><div class="ilbl">Piano — what did you practice?</div><input class="ifield" type="text" placeholder="e.g. C major scale hands together, first 8 bars of Für Elise"></div>
+      <div class="irow"><div class="ilbl">Drums — what did you work on?</div><input class="ifield" type="text" placeholder="e.g. 4/4 basic groove, paradiddle rudiment at 80 BPM"></div>
+      <div class="star-row"><div class="star-lbl">Growth Momentum</div><div class="stars" id="ss-growth"><span class="star" onclick="rateStar('growth',1)">★</span><span class="star" onclick="rateStar('growth',2)">★</span><span class="star" onclick="rateStar('growth',3)">★</span><span class="star" onclick="rateStar('growth',4)">★</span><span class="star" onclick="rateStar('growth',5)">★</span></div></div>
+      <div class="irow"><div class="ilbl">Most interesting thing I learned today</div><textarea class="ifield" rows="2" placeholder="Anything — tech, faith, language, music, trading. Document everything curious."></textarea></div>
+    </div>
+  </div>
+  <div class="save-row">
+    <button class="sbtn prim" onclick="saveDay()">💾 Save</button>
+    <button class="sbtn sec" onclick="resetDay()">↺ Reset</button>
+  </div>
+</div><!-- /page-growth -->
+
+<!-- ══════ PAGE: COUPLE ══════ -->
+<div id="page-couple" class="page" style="display:none">
+
+  <div class="couple-hero">
+    <div class="couple-tag">✦ Us · Together · Intentional ✦</div>
+    <div class="couple-title">Collin & <em>Her</em></div>
+    <div class="couple-sub">A relationship built deliberately — faith first, vision shared, love chosen daily. This template is ready and waiting. When she arrives, so is the life you'll build together.</div>
+  </div>
+
+  <!-- SHARED PRAYER -->
+  <div class="csec open">
+    <div class="csec-top"></div>
+    <div class="csec-hdr" onclick="toggleCSec(this.parentElement)">
+      <div class="csec-ico">🙏</div>
+      <div class="csec-ttl">Shared Faith & Prayer</div>
+      <div class="csec-prog" id="cp-faith">0 / 5</div>
+      <div class="csec-chev">▼</div>
+    </div>
+    <div class="csec-body">
+      <div class="grp-lbl">Daily Together</div>
+      <div class="chabit" data-cc="faith" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Morning prayer together (even 10 min)</div><div class="hnote">A couple that prays together builds a foundation no circumstance can shake.</div></div></div>
+      <div class="chabit" data-cc="faith" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Shared Bible verse — read and discussed</div><div class="hnote">One verse. What does it mean for your day? For your relationship? For your vision?</div></div></div>
+      <div class="chabit" data-cc="faith" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Prayed for each other specifically by name</div><div class="hnote">Not a generic prayer. Name her dreams, her fears, her work. She names yours.</div></div></div>
+      <div class="chabit" data-cc="faith" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Attended church together (Sunday)</div><div class="hnote">Worship side by side. Take notes. Talk about the sermon over brunch.</div></div></div>
+      <div class="chabit" data-cc="faith" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Ended the day with thanksgiving together</div><div class="hnote">Before sleep — one thing each. What are you grateful for today?</div></div></div>
+      <div class="irow" style="margin-top:10px"><div class="ilbl">Verse we read together today</div><input class="ifield" type="text" placeholder="e.g. Proverbs 31 — what a woman of God looks like. Discussed what we're both building toward."></div>
+      <div class="irow"><div class="ilbl">What we prayed for together</div><textarea class="ifield" rows="2" placeholder="Specific things you brought before God as a couple..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- COMMUNICATION -->
+  <div class="csec">
+    <div class="csec-top"></div>
+    <div class="csec-hdr" onclick="toggleCSec(this.parentElement)">
+      <div class="csec-ico">💬</div>
+      <div class="csec-ttl">Communication Health</div>
+      <div class="csec-prog" id="cp-comm">0 / 4</div>
+      <div class="csec-chev">▼</div>
+    </div>
+    <div class="csec-body">
+      <div class="grp-lbl">Daily Check</div>
+      <div class="chabit" data-cc="comm" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Had at least one real conversation today (not just logistics)</div><div class="hnote">Beyond "how was your day." What are you thinking? What are you afraid of? What excites you?</div></div></div>
+      <div class="chabit" data-cc="comm" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Expressed appreciation or encouragement today</div><div class="hnote">Specific praise. Not just "you're great." What did she do that you noticed and valued?</div></div></div>
+      <div class="chabit" data-cc="comm" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">No unresolved conflict left overnight</div><div class="hnote">"Do not let the sun go down while you are still angry." — Ephesians 4:26. Address it. Always.</div></div></div>
+      <div class="chabit" data-cc="comm" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Phone-free time together today (min 30 min)</div><div class="hnote">Both phones away. Just you two. Presence is the rarest gift you can give.</div></div></div>
+      <div class="irow" style="margin-top:10px"><div class="ilbl">What I appreciated about her today</div><input class="ifield" type="text" placeholder="Specific. Genuine. Not generic."></div>
+      <div class="irow"><div class="ilbl">How she supported the vision today</div><input class="ifield" type="text" placeholder="e.g. She encouraged me when the sprint felt stuck. Reminded me why we're building this."></div>
+      <div class="irow"><div class="ilbl">Anything unresolved? How was it addressed?</div><input class="ifield" type="text" placeholder="Be honest. Document the repair, not just the rupture."></div>
+      <div class="star-row"><div class="star-lbl">Connection Today</div><div class="stars" id="ss-conn"><span class="star" onclick="rateStar('conn',1)">★</span><span class="star" onclick="rateStar('conn',2)">★</span><span class="star" onclick="rateStar('conn',3)">★</span><span class="star" onclick="rateStar('conn',4)">★</span><span class="star" onclick="rateStar('conn',5)">★</span></div></div>
+    </div>
+  </div>
+
+  <!-- FINANCIAL GOALS -->
+  <div class="csec">
+    <div class="csec-top"></div>
+    <div class="csec-hdr" onclick="toggleCSec(this.parentElement)">
+      <div class="csec-ico">💰</div>
+      <div class="csec-ttl">Financial Goals Together</div>
+      <div class="csec-prog" id="cp-fin">0 / 3</div>
+      <div class="csec-chev">▼</div>
+    </div>
+    <div class="csec-body">
+      <div class="chabit" data-cc="fin" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Both aware of this month's financial target</div><div class="hnote">Transparency about money eliminates 60% of relationship conflict. No secrets, no shame.</div></div></div>
+      <div class="chabit" data-cc="fin" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">She understands and supports the Ischus Capital timeline</div><div class="hnote">She knows the prop challenge status, the app build phase, and what Month 12 looks like.</div></div></div>
+      <div class="chabit" data-cc="fin" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Weekly money conversation had (Sunday)</div><div class="hnote">Expenses, savings, goals, Ischus Capital numbers. Brief. Honest. Together.</div></div></div>
+      <div class="irow" style="margin-top:10px"><div class="ilbl">Joint financial goal this month</div><input class="ifield" type="text" placeholder="e.g. Save TZS 500,000 together. Collin: pass first prop challenge."></div>
+      <div class="igrid2">
+        <div class="irow"><div class="ilbl">Collin's income this month (USD)</div><input class="ifield" type="text" placeholder="Prop trading + Ischus share"></div>
+        <div class="irow"><div class="ilbl">Shared savings progress</div><input class="ifield" type="text" placeholder="e.g. TZS 320,000 / 500,000"></div>
+      </div>
+      <div class="irow"><div class="ilbl">Next big shared financial milestone</div><input class="ifield" type="text" placeholder="e.g. First apartment together. First investment together. Emergency fund built."></div>
+    </div>
+  </div>
+
+  <!-- VISION BOARD -->
+  <div class="csec">
+    <div class="csec-top"></div>
+    <div class="csec-hdr" onclick="toggleCSec(this.parentElement)">
+      <div class="csec-ico">🌟</div>
+      <div class="csec-ttl">Dreams & Vision Board</div>
+      <div class="csec-prog">—</div>
+      <div class="csec-chev">▼</div>
+    </div>
+    <div class="csec-body">
+      <div class="vision-grid">
+        <div class="vision-card"><div class="vision-card-ttl">📍 Where We Live (1yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Our own apartment in Masaki, Dar es Salaam..."></textarea></div>
+        <div class="vision-card"><div class="vision-card-ttl">💼 Our Work (1yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Ischus Capital live with 500 subscribers. She's building her own thing..."></textarea></div>
+        <div class="vision-card"><div class="vision-card-ttl">🌍 Where We Travel (1yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Dubai trip for our anniversary..."></textarea></div>
+        <div class="vision-card"><div class="vision-card-ttl">🙏 Our Faith Life (1yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Part of a home group. Serving together in church..."></textarea></div>
+        <div class="vision-card"><div class="vision-card-ttl">👨‍👩‍👧 Our Family (5yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Married. First child on the way. House that's ours..."></textarea></div>
+        <div class="vision-card"><div class="vision-card-ttl">🏛️ Our Legacy (10yr)</div><textarea class="ifield" rows="2" placeholder="e.g. Ischus Capital in 3 East African countries. She's led 1000 women through her platform..."></textarea></div>
+      </div>
+      <div class="irow"><div class="ilbl">One dream we talked about this week</div><textarea class="ifield" rows="2" placeholder="Any dream — big or small. Document it all."></textarea></div>
+    </div>
+  </div>
+
+  <!-- GRATITUDE FOR EACH OTHER -->
+  <div class="csec">
+    <div class="csec-top"></div>
+    <div class="csec-hdr" onclick="toggleCSec(this.parentElement)">
+      <div class="csec-ico">🌹</div>
+      <div class="csec-ttl">Gratitude & Love Language</div>
+      <div class="csec-prog" id="cp-love">0 / 3</div>
+      <div class="csec-chev">▼</div>
+    </div>
+    <div class="csec-body">
+      <div class="chabit" data-cc="love" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Told her something specific I'm grateful for about her</div><div class="hnote">Not "I love you" (say that too). Something observed today. Something noticed.</div></div></div>
+      <div class="chabit" data-cc="love" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Showed love in her primary love language today</div><div class="hnote">Words / Quality time / Physical touch / Acts of service / Gifts. Know hers. Speak it daily.</div></div></div>
+      <div class="chabit" data-cc="love" onclick="tapC(this)"><div class="cbox">✓</div><div class="htxt"><div class="hname">Reminded her of the vision she carries and why it matters</div><div class="hnote">She's not just supporting you. She has a calling too. Champion it out loud.</div></div></div>
+      <div class="grp-lbl">Her Love Language</div>
+      <div class="love-pills">
+        <div class="lpill" onclick="this.classList.toggle('on')">💬 Words of Affirmation</div>
+        <div class="lpill" onclick="this.classList.toggle('on')">⏰ Quality Time</div>
+        <div class="lpill" onclick="this.classList.toggle('on')">🤝 Physical Touch</div>
+        <div class="lpill" onclick="this.classList.toggle('on')">🛠️ Acts of Service</div>
+        <div class="lpill" onclick="this.classList.toggle('on')">🎁 Gifts</div>
+      </div>
+      <div class="irow"><div class="ilbl">One thing I'm grateful for about her today</div><input class="ifield" type="text" placeholder="Specific. Genuine. Written here so you remember."></div>
+      <div class="irow"><div class="ilbl">One thing she does that makes me a better man</div><input class="ifield" type="text" placeholder="Write it. Tell her."></div>
+      <div class="irow"><div class="ilbl">Weekly date planned for?</div><input class="ifield" type="text" placeholder="e.g. Saturday evening — dinner at Slipway. Simple & intentional."></div>
+    </div>
+  </div>
+
+  <div class="couple-save">
+    <button class="cpbtn" onclick="saveCoupleDay()">💾 Save Our Day</button>
+  </div>
+
+  <div class="love-quote">
+    <div class="love-quote-t" id="lqt">"A man who finds a wife finds what is good and receives favour from the LORD."</div>
+    <div class="love-quote-r">Proverbs 18:22</div>
+  </div>
+
+</div><!-- /page-couple -->
+
+</div><!-- /wrap -->
+</div><!-- /app -->
+
+<script>
+// ══ PASSWORD ══
+const PW = '#CR928tetelestai';
+function unlock(){
+  const v=document.getElementById('pwField').value;
+  const err=document.getElementById('lockErr');
+  if(v===PW){
+    document.getElementById('lock').classList.add('unlocking');
+    setTimeout(()=>{
+      document.getElementById('lock').style.display='none';
+      document.getElementById('app').style.display='block';
+      init();
+    },580);
+  } else {
+    err.classList.add('show');
+    document.getElementById('pwField').value='';
+    document.getElementById('pwField').classList.add('shake');
+    setTimeout(()=>{err.classList.remove('show');document.getElementById('pwField').classList.remove('shake');},2500);
+  }
+}
+function togglePw(){
+  const f=document.getElementById('pwField');
+  const e=document.getElementById('eyeBtn');
+  if(f.type==='password'){f.type='text';e.textContent='🙈';}
+  else{f.type='password';e.textContent='👁';}
+}
+function logout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('lock').style.display='flex';
+  document.getElementById('lock').classList.remove('unlocking');
+  document.getElementById('pwField').value='';
+}
+
+// ══ INIT ══
+function init(){
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+  document.getElementById('dateDisplay').textContent=days[now.getDay()].toUpperCase();
+  document.getElementById('dateSm').textContent=now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear()+' · DAR ES SALAAM';
+
+  const auto={0:'church',1:'gym',2:'gym',3:'gym',4:'fast',5:'gym',6:'review'}[now.getDay()];
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  const cel=document.getElementById('ch-'+auto);
+  if(cel){cel.classList.add('on');if(auto==='fast')document.getElementById('fast-extra').style.display='block';}
+
+  const verses=[
+    {t:'"Whatever you do, work at it with all your heart, as working for the Lord."',r:'Colossians 3:23'},
+    {t:'"Commit to the Lord whatever you do, and He will establish your plans."',r:'Proverbs 16:3'},
+    {t:'"The plans of the diligent lead to profit as surely as haste leads to poverty."',r:'Proverbs 21:5'},
+    {t:'"Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God."',r:'Philippians 4:6'},
+    {t:'"I can do all this through Him who gives me strength."',r:'Philippians 4:13'},
+    {t:'"For God has not given us a spirit of fear, but of power and of love and of a sound mind."',r:'2 Timothy 1:7'},
+    {t:'"Tetelestai — It is finished. Build on what He completed."',r:'John 19:30'},
+  ];
+  const v=verses[now.getDay()];
+  document.getElementById('vt').textContent=v.t;
+  document.getElementById('vr').textContent=v.r;
+
+  loadState();
+  updateScore();
+}
+
+// ══ PAGES ══
+function showPage(name,tab){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).style.display='block';
+  tab.classList.add('active');
+}
+
+// ══ SECTIONS ══
+function toggleSec(s){s.classList.toggle('open');}
+function toggleCSec(s){s.classList.toggle('open');}
+
+// ══ HABITS ══
+function tap(el){
+  el.classList.toggle('done');
+  el.classList.add('pop');
+  setTimeout(()=>el.classList.remove('pop'),280);
+  updateScore(); saveState();
+}
+function tapC(el){
+  el.classList.toggle('done');
+  el.classList.add('pop');
+  setTimeout(()=>el.classList.remove('pop'),280);
+  updateCoupleScore();
+}
+
+// ══ SCORE ══
+const CATS={f:'bf',b:'bb',g:'bg',m:'bm',d:'bd'};
+const CNTS={f:'cf',b:'cb',g:'cg',m:'cm',d:'cd'};
+const SPRG={f:'sp-f',b:'sp-b',g:'sp-g',m:'sp-m',t:'sp-t',d:'sp-d'};
+
+function updateScore(){
+  let total=0,done=0;
+  Object.keys(CATS).forEach(cat=>{
+    const all=document.querySelectorAll('.habit[data-c="'+cat+'"]');
+    const dn=document.querySelectorAll('.habit[data-c="'+cat+'"].done');
+    total+=all.length; done+=dn.length;
+    const pct=all.length>0?dn.length/all.length*100:0;
+    const b=document.getElementById(CATS[cat]);
+    if(b)b.style.width=pct+'%';
+    const c=document.getElementById(CNTS[cat]);
+    if(c)c.textContent=dn.length+'/'+all.length;
+  });
+  // trading separate
+  ['t'].forEach(cat=>{
+    const all=document.querySelectorAll('.habit[data-c="'+cat+'"]');
+    const dn=document.querySelectorAll('.habit[data-c="'+cat+'"].done');
+    total+=all.length; done+=dn.length;
+    const sp=document.getElementById(SPRG[cat]);
+    if(sp)sp.textContent=dn.length+' / '+all.length;
+  });
+
+  // section progs
+  ['f','b','g','m','d'].forEach(cat=>{
+    const all=document.querySelectorAll('.habit[data-c="'+cat+'"]');
+    const dn=document.querySelectorAll('.habit[data-c="'+cat+'"].done');
+    const sp=document.getElementById(SPRG[cat]);
+    if(sp)sp.textContent=dn.length+' / '+all.length;
+  });
+
+  const pct=total>0?Math.round(done/total*100):0;
+  const ring=document.getElementById('ringFill');
+  if(ring){ring.style.strokeDashoffset=283-(pct/100*283);}
+  const rp=document.getElementById('ringPct');
+  if(rp)rp.textContent=pct+'%';
+
+  const msgs=[
+    [0,'Rise & Build','Every habit checked is a line of code in the architecture of your character.'],
+    [20,'Starting Strong','The man who starts wins half the battle. Keep going.'],
+    [40,'Momentum Building','This is where most people ease up. You won\'t.'],
+    [60,'Over Halfway — Lock In','God sees every tick. Every discipline. Stay focused.'],
+    [80,'Almost There','So close. Don\'t leave this day unfinished.'],
+    [100,'✦ TETELESTAI ✦','It is finished. Perfect day, Collin. God saw every second.'],
+  ];
+  let title='',msg='';
+  for(let i=msgs.length-1;i>=0;i--){if(pct>=msgs[i][0]){title=msgs[i][1];msg=msgs[i][2];break;}}
+  const st=document.getElementById('scoreTitle');const sm=document.getElementById('scoreMsg');
+  if(st)st.textContent=title;if(sm)sm.textContent=msg;
+  const db=document.getElementById('doneBanner');
+  if(db)db.style.display=pct===100?'block':'none';
+}
+
+function updateCoupleScore(){
+  ['faith','comm','fin','love'].forEach(cat=>{
+    const all=document.querySelectorAll('.chabit[data-cc="'+cat+'"]');
+    const dn=document.querySelectorAll('.chabit[data-cc="'+cat+'"].done');
+    const sp=document.getElementById('cp-'+cat);
+    if(sp)sp.textContent=dn.length+' / '+all.length;
+  });
+}
+
+// ══ STARS ══
+function rateStar(id,val){
+  document.querySelectorAll('#ss-'+id+' .star').forEach((s,i)=>s.classList.toggle('on',i<val));
+}
+
+// ══ DAY CHIPS ══
+function setChip(type,el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const fe=document.getElementById('fast-extra');
+  if(fe)fe.style.display=type==='fast'?'block':'none';
+}
+
+// ══ SAVE ══
+function gdk(){const d=new Date();return 'cr_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function saveState(){
+  const s={};
+  document.querySelectorAll('.habit').forEach((h,i)=>{s['h'+i]=h.classList.contains('done');});
+  try{localStorage.setItem(gdk(),JSON.stringify(s));}catch(e){}
+}
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem(gdk())||'{}');
+    document.querySelectorAll('.habit').forEach((h,i)=>{if(s['h'+i])h.classList.add('done');});
+    updateScore();
+  }catch(e){}
+}
+function saveDay(){
+  saveState();
+  const btn=event.target;
+  btn.textContent='✅ Saved!';
+  btn.style.background='linear-gradient(135deg,#0DAF6E,#2DD98A)';btn.style.color='#020A08';
+  setTimeout(()=>{btn.textContent='💾 Save Day';btn.style.background='';btn.style.color='';},2000);
+}
+function saveCoupleDay(){
+  const btn=event.target;
+  btn.textContent='✅ Saved!';
+  setTimeout(()=>{btn.textContent='💾 Save Our Day';},2000);
+}
+function resetDay(){
+  if(!confirm('Reset all habits for today?'))return;
+  document.querySelectorAll('.habit').forEach(h=>h.classList.remove('done'));
+  updateScore();
+  try{localStorage.removeItem(gdk());}catch(e){}
+}
+
+// love quotes rotation
+const lquotes=[
+  {t:'"A man who finds a wife finds what is good and receives favour from the Lord."',r:'Proverbs 18:22'},
+  {t:'"Many women do noble things, but you surpass them all."',r:'Proverbs 31:29'},
+  {t:'"Love is patient, love is kind. It does not envy, it does not boast."',r:'1 Corinthians 13:4'},
+  {t:'"Two are better than one, because they have a good return for their labour."',r:'Ecclesiastes 4:9'},
+];
+const lq=lquotes[new Date().getDay()%lquotes.length];
+const lqEl=document.getElementById('lqt');
+if(lqEl)lqEl.textContent='"'+lq.t.replace(/"/g,'')+'"';
+</script>
+</body>
+</html>
